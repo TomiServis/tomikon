@@ -767,7 +767,7 @@ function openSalePdf(id){
  if(p.configuration)doc+='<h2>Konfigurácia</h2><p>'+config+'</p>';
  if(p.description)doc+='<h2>Popis a stav zariadenia</h2><p>'+desc+'</p>';
  doc+='<h2>Dohodnutá predajná cena</h2><div class="cell"><strong>'+euro(sale)+'</strong></div><h2>Stav a prevzatie zariadenia</h2><p>Kupujúci potvrdzuje prevzatie vyššie uvedeného zariadenia a mal možnosť oboznámiť sa s jeho stavom a konfiguráciou.</p><div class="signatures"><div class="line">Podpis predávajúceho</div><div class="line">Podpis kupujúceho</div></div><p class="muted">Tento dokument je odovzdávacím protokolom. Nenahrádza doklad o kúpe ani iné doklady vyžadované právnymi predpismi.</p></body></html>';
- w.document.open();w.document.write(doc);w.document.close();
+ const blob=new Blob([doc],{type:"text/html;charset=utf-8"});w.location.href=URL.createObjectURL(blob);
 }
 function businessCard(p,type){
  const sold=p.status==="sold",cost=Number(p.purchase_price||0),price=Number(p.sale_price||0);
