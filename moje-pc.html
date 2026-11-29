@@ -372,6 +372,13 @@ main#app>.panel{margin:0;scroll-margin-top:65px}
 </section>
 </div>
 
+
+  <section class="panel stock-components-panel" aria-labelledby="stockPartsTitle">
+    <div class="toolbar" style="margin-top:0"><div><div class="period-eyebrow"><span class="live-dot"></span> KOMPONENTY NA SKLADE</div><h2 id="stockPartsTitle">Diely pripravené na ďalší predaj</h2><p class="muted">Nákupné komponenty, ktoré ešte nemáš označené ako predané. Úprava a predaj sa spravuje v záložke Zákazky / servis.</p></div></div>
+    <div class="stock-summary-grid"><div class="stock-summary-item"><span>Komponenty na sklade</span><strong id="stockPartsCount">0</strong><small>Neoznačené ako predané</small></div><div class="stock-summary-item"><span>Vložené do komponentov</span><strong id="stockPartsCost">0,00 €</strong><small>Súčet evidovaných nákupných cien</small></div></div>
+    <div id="stockPartsList" class="cards"><div class="empty">Komponenty sa načítajú po načítaní evidencie.</div></div>
+  </section>
+
 <div class="app-page" data-page-content="backup">
 <section id="zalohovanie" class="panel backup-panel">
   <div class="backup-head">
@@ -583,6 +590,15 @@ function renderStockAndCalculator(){
    alert.classList.add("hidden");
    alert.textContent="";
  }
+
+ const parts=pcs.filter(p=>isPart(p)&&p.status!=="sold").sort((a,b)=>String(b.purchase_date||b.created_at||"").localeCompare(String(a.purchase_date||a.created_at||"")));
+ const partsCost=parts.reduce((sum,p)=>sum+Number(p.purchase_price||0),0);
+ $("stockPartsCount").textContent=String(parts.length);
+ $("stockPartsCost").textContent=euro(partsCost);
+ $("stockPartsList").innerHTML=parts.length?parts.map(p=>{
+   const note=markerNote(p),date=dateText(p.purchase_date);
+   return '<article class="pc"><div class="pc-head"><div><h3>'+esc(p.name.replace(PART_MARK,"").trim())+'</h3><span class="tag stock">Komponent na sklade</span></div><strong>Nákup: '+euro(p.purchase_price)+'</strong></div><div class="pc-data"><div class="mini"><span>Dátum nákupu</span><strong>'+esc(date)+'</strong></div><div class="mini"><span>Evidencia</span><strong>Čaká na predaj</strong></div></div>'+(note?'<p class="desc">'+esc(note)+'</p>':'')+'</article>';
+ }).join(""):'<div class="empty">Momentálne nemáš žiadne nepredané komponenty na sklade. Pridaj ich v záložke Zákazky / servis.</div>';
  $("stockOverviewCount").textContent=String(stock.length);
  $("stockOverviewCost").textContent=euro(total);
  const dated=stock.map(p=>({p,date:p.purchase_date||String(p.created_at||"").slice(0,10)})).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
