@@ -299,7 +299,7 @@ main#app>.panel{margin:0;scroll-margin-top:65px}
 #pcForm #savePc{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:50px;margin:0;font-size:16px;cursor:pointer}
 #pcForm #pcMsg{display:block;min-height:1px;margin-top:10px}
 @media(max-width:700px){#pcForm .mobile-quick-actions{position:sticky;bottom:0;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,20,33,0),#081421 25%)}}
-</style><style id="tomikon-business-v39">.business-panel{margin-bottom:16px}.business-panel .cards{margin-top:16px}.business-panel .pc-data{margin:12px 0}.business-panel .actions{margin-top:12px}@media(max-width:700px){.business-panel{padding:14px}.business-panel .toolbar{margin-bottom:12px}}</style></head>
+</style><style id="tomikon-business-v40">.business-panel{margin-bottom:16px}.business-panel .cards{margin-top:16px}.business-panel .pc-data{margin:12px 0}.business-panel .actions{margin-top:12px}@media(max-width:700px){.business-panel{padding:14px}.business-panel .toolbar{margin-bottom:12px}}</style><style id="tomikon-period-breakdown-v40">.period-breakdown{margin:16px 0 2px;padding:14px 0;border-top:1px solid var(--border,#294057)}.period-breakdown-title{font-size:13px;font-weight:800;letter-spacing:.04em;margin-bottom:10px;color:var(--text)}.period-breakdown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.period-breakdown-item{border:1px solid var(--border,#294057);background:rgba(7,22,38,.45);border-radius:14px;padding:12px;min-width:0}.period-breakdown-item span,.period-breakdown-item small{display:block;color:var(--muted);font-size:12px}.period-breakdown-item strong{display:block;font-size:clamp(17px,2.4vw,24px);font-weight:850;margin:8px 0 5px;color:var(--green)}.period-breakdown-item small{line-height:1.4}@media(max-width:600px){.period-breakdown-grid{grid-template-columns:1fr}.period-breakdown-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}.period-breakdown-item strong{grid-column:2;grid-row:1/3;margin:0;text-align:right}.period-breakdown-item small{grid-column:1}}</style></head>
 <body><div class="wrap">
 <header class="top"><div><div class="eyebrow">Súkromná evidencia</div><h1>Moje PC <span style="color:#55adff">TOMIKON</span></h1><div class="muted" style="font-size:14px">Nákupy · výdavky · predaje · zisk</div></div><button id="logout" class="btn secondary hidden">Odhlásiť</button></header>
 <section id="login" class="panel login"><h2>🔐 Súkromný prístup</h2><p class="muted">Prihlás sa existujúcim administrátorským účtom TOMIKON.</p><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Prihlásiť sa</button><div id="loginMsg" class="msg error"></div></form></section>
@@ -332,6 +332,7 @@ main#app>.panel{margin:0;scroll-margin-top:65px}
     <div class="period-metric"><span>Predané počítače</span><strong id="periodSalesCount">0</strong><small id="periodSalesHint">Počet predajov v tomto mesiaci</small></div>
     <div class="period-metric"><span>Peniaze v sklade</span><strong id="periodStockCost">0,00 €</strong><small id="periodStockCount">0 PC čaká na predaj</small></div>
   </div>
+  <div class="period-breakdown" aria-label="Rozdelenie mesačného výsledku"><div class="period-breakdown-title">Zisk rozdelený podľa činnosti</div><div class="period-breakdown-grid"><div class="period-breakdown-item"><span>🖥️ Zisk z PC</span><strong id="periodPcProfit">0,00 €</strong><small id="periodPcCount">0 predaných PC</small></div><div class="period-breakdown-item"><span>🛠️ Servis / zákazky</span><strong id="periodServiceProfit">0,00 €</strong><small id="periodServiceCount">0 zákaziek</small></div><div class="period-breakdown-item"><span>🧩 Komponenty</span><strong id="periodPartProfit">0,00 €</strong><small id="periodPartCount">0 predaných dielov</small></div></div></div>
   <div class="period-bottom">
     <span id="periodInsight">Tu sa zobrazí stručné zhodnotenie mesiaca.</span>
     <span id="periodMargin" class="period-margin">Marža: —</span>
@@ -620,6 +621,8 @@ function renderCurrentPeriod(){
  const previous=sold.filter(p=>String(p.sale_date).slice(0,7)===prevKey);
  const sumFor=list=>list.reduce((acc,p)=>{const c=costs(p),r=Number(p.sale_price||0);acc.revenue+=r;acc.cost+=c;acc.profit+=r-c;return acc},{revenue:0,cost:0,profit:0});
  const cur=sumFor(current),prev=sumFor(previous);
+ const currentPc=current.filter(isComputer),currentServices=current.filter(isService),currentParts=current.filter(isPart);
+ const pcMonth=sumFor(currentPc),serviceMonth=sumFor(currentServices),partMonth=sumFor(currentParts);
  const stock=pcs.filter(p=>p.status!=="sold");
  const stockCost=stock.reduce((sum,p)=>sum+costs(p),0);
  const monthName=now.toLocaleDateString("sk-SK",{month:"long",year:"numeric"});
@@ -628,14 +631,17 @@ function renderCurrentPeriod(){
  $("periodRevenue").textContent=euro(cur.revenue);
  $("periodProfit").textContent=euro(cur.profit);
  $("periodProfit").style.color=cur.profit<0?"var(--red)":"var(--green)";
- $("periodSalesCount").textContent=String(current.length);
+ $("periodSalesCount").textContent=String(currentPc.length);
+ $("periodPcProfit").textContent=euro(pcMonth.profit);$("periodPcCount").textContent=`${currentPc.length} ${currentPc.length===1?"predané PC":"predaných PC"}`;
+ $("periodServiceProfit").textContent=euro(serviceMonth.profit);$("periodServiceCount").textContent=`${currentServices.length} ${currentServices.length===1?"zákazka":"zákaziek"} · tržby ${euro(serviceMonth.revenue)}`;
+ $("periodPartProfit").textContent=euro(partMonth.profit);$("periodPartCount").textContent=`${currentParts.length} ${currentParts.length===1?"predaný komponent":"predaných komponentov"}`;
  $("periodStockCost").textContent=euro(stockCost);
  $("periodStockCount").textContent=`${stock.length} ${stock.length===1?"PC čaká":stock.length<5?"PC čakajú":"PC čaká"} na predaj`;
  $("periodRevenueCompare").textContent=previous.length?`Minulý mesiac: ${euro(prev.revenue)}`:"Tržby z predaných PC";
- $("periodSalesHint").textContent=current.length===1?"1 predaj v tomto mesiaci":`${current.length} predajov v tomto mesiaci`;
+ $("periodSalesHint").textContent=currentPc.length===1?"1 predané PC":`${currentPc.length} predaných PC`;
  const status=$("currentPeriodStatus");
  if(!current.length){status.textContent="Zatiaľ bez predaja";status.className="period-status warn";$("periodInsight").textContent="Ešte nemáš zaevidovaný predaj v tomto mesiaci. Predané PC sa sem započítajú podľa dátumu predaja."}
- else if(cur.profit>0){status.textContent="Mesiac v pluse";status.className="period-status good";$("periodInsight").textContent=`Predal si ${current.length} ${current.length===1?"počítač":current.length<5?"počítače":"počítačov"} a zatiaľ si v pluse ${euro(cur.profit)}.`}
+ else if(cur.profit>0){status.textContent="Mesiac v pluse";status.className="period-status good";$("periodInsight").textContent=`PC: ${euro(pcMonth.profit)} · servis: ${euro(serviceMonth.profit)} · komponenty: ${euro(partMonth.profit)}. Spolu zisk ${euro(cur.profit)}.`}
  else if(cur.profit<0){status.textContent="Zatiaľ v mínuse";status.className="period-status warn";$("periodInsight").textContent="Náklady na doterajšie predaje sú vyššie než tržby. Skontroluj ceny a výdavky."}
  else{status.textContent="Na nule";status.className="period-status";$("periodInsight").textContent="Tržby a náklady predaných PC sú zatiaľ vyrovnané."}
  const margin=cur.revenue>0?(cur.profit/cur.revenue)*100:null;
