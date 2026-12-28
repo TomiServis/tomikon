@@ -798,8 +798,8 @@ $("calendarCancel").addEventListener("click",resetCalendar);$("calendarFilterDat
 function renderGlobalSearch(){
  const q=$("globalSearch").value.trim().toLowerCase(),out=$("globalSearchResults");if(!q){out.innerHTML='<div class="muted">Začni písať.</div>';return}
  const results=pcs.filter(p=>!isCalendar(p)&&[p.name,p.configuration,p.description].join(" ").toLowerCase().includes(q)).slice(0,12);
- out.innerHTML=results.length?results.map(p=>{const type=isComputer(p)?"PC":isPart(p)?"Komponent":isService(p)?"Servis":"Spoločný nákup",page=isComputer(p)?"inventory":"business",status=isPart(p)?(p.status==="sold"?"Predaný":p.status==="reserved"?"Rezervovaný":"Na sklade"):"";return '<button type="button" class="quick-result" data-quick-page="'+page+'"><span><b>'+esc(p.name.replace(/^\\[\\[TOMIKON:[A-Z]+\\]\\]\\s*/,""))+'</b><small>'+type+(status?" · "+status:"")+'</small></span><span>Otvoriť →</span></button>'}).join(""):'<div class="empty">Nič sa nenašlo.</div>';
- document.querySelectorAll("[data-quick-page]").forEach(b=>b.onclick=()=>document.querySelector('.app-tab[data-page="'+b.dataset.quickPage+'"]')?.click());
+ out.innerHTML=results.length?results.map(p=>{const type=isComputer(p)?"PC":isPart(p)?"Komponent":isService(p)?"Servis":"Spoločný nákup",page=isComputer(p)?"inventory":"business",status=isPart(p)?(p.status==="sold"?"Predaný":p.status==="reserved"?"Rezervovaný":"Na sklade"):"";return '<button type="button" class="quick-result" data-quick-page="'+page+'"'+(isComputer(p)?' data-quick-pc="'+p.id+'"':'')+'><span><b>'+esc(p.name.replace(/^\\[\\[TOMIKON:[A-Z]+\\]\\]\\s*/,""))+'</b><small>'+type+(status?" · "+status:"")+'</small></span><span>Otvoriť →</span></button>'}).join(""):'<div class="empty">Nič sa nenašlo.</div>';
+ document.querySelectorAll("[data-quick-page]").forEach(b=>b.onclick=()=>{document.querySelector('.app-tab[data-page="'+b.dataset.quickPage+'"]')?.click();const id=Number(b.dataset.quickPc);if(id)showPcDetail(id)});
 }
 $("globalSearch").addEventListener("input",renderGlobalSearch);
 function renderBusiness(){
