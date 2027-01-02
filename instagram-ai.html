@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Instagram AI – TOMIKON administrácia</title>
+<link rel="stylesheet" href="instagram-ai.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">TOMIKON</div>
+    <div class="acc" id="acc">@tomikon_s</div>
+    <nav>
+      <button class="nav active" data-view="overview">Prehľad</button>
+      <button class="nav" data-view="generator">Generátor</button>
+      <button class="nav" data-view="gallery">Galéria a schvaľovanie</button>
+      <button class="nav" data-view="calendar">Kalendár 30 dní</button>
+      <button class="nav" data-view="comments">Komentáre</button>
+      <button class="nav" data-view="insights">Odporúčania</button>
+    </nav>
+    <div class="side-foot">
+      <div class="pub-off">Publikovanie: <b>vypnuté</b> – vyžaduje výslovné schválenie</div>
+      <button class="btn small" id="logout" hidden>Odhlásiť</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <h1 id="title">Instagram AI</h1>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- PRIHLÁSENIE -->
+    <section id="login" class="card login-card" hidden>
+      <h2>Prihlásenie administrátora</h2>
+      <p class="muted">Použite existujúci administrátorský účet TOMIKON.</p>
+      <form id="loginForm" class="stack">
+        <label>E-mail <input type="email" id="email" autocomplete="username" required></label>
+        <label>Heslo <input type="password" id="password" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Prihlásiť sa</button>
+        <div id="loginMsg" class="err" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- PREHĽAD -->
+    <section id="overview" class="view">
+      <div class="row-between">
+        <p class="muted">Štatistiky sa načítajú zo servera (Instagram API).</p>
+        <button class="btn" id="refreshDash">Obnoviť štatistiky</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <!-- GENERÁTOR -->
+    <section id="generator" class="view" hidden>
+      <div class="card">
+        <h2>Vytvoriť nový návrh</h2>
+        <form id="genForm" class="grid-form">
+          <label>Typ
+            <select id="genKind">
+              <option value="caption">Popis príspevku + hashtagy</option>
+              <option value="daily_post">Denný návrh príspevku / Reel</option>
+              <option value="reel_idea">Nápady na Reels (5 kusov)</option>
+            </select>
+          </label>
+          <label class="wide">Téma
+            <input type="text" id="genTopic" maxlength="200" placeholder="napr. čistenie notebooku pred zimou" required>
+          </label>
+          <button class="btn primary" type="submit" id="genBtn">Vytvoriť návrh</button>
+        </form>
+        <p class="muted">Návrh sa uloží do galérie so stavom „Čaká na schválenie“. Nič sa nepublikuje.</p>
+        <div id="genResult"></div>
+      </div>
+    </section>
+
+    <!-- GALÉRIA -->
+    <section id="gallery" class="view" hidden>
+      <div class="row-between">
+        <select id="filterStatus" aria-label="Filter stavu">
+          <option value="">Všetky stavy</option>
+          <option value="PENDING">Čaká na schválenie</option>
+          <option value="APPROVED">Schválené (nepublikované)</option>
+          <option value="REJECTED">Zamietnuté</option>
+        </select>
+        <button class="btn" id="reloadGallery">Obnoviť</button>
+      </div>
+      <div class="gallery" id="galleryGrid"></div>
+    </section>
+
+    <!-- KALENDÁR -->
+    <section id="calendar" class="view" hidden>
+      <div class="row-between">
+        <button class="btn primary" id="calBtn">Vytvoriť kalendár na 30 dní</button>
+        <span class="muted">Vytvorí nový návrh. Schváliť ho môžete v galérii.</span>
+      </div>
+      <div class="cal" id="calGrid"></div>
+    </section>
+
+    <!-- KOMENTÁRE -->
+    <section id="comments" class="view" hidden>
+      <div class="row-between">
+        <button class="btn primary" id="repBtn">Načítať komentáre a navrhnúť odpovede</button>
+        <span class="muted">Iba čítanie a návrhy. Odpovede sa neodosielajú.</span>
+      </div>
+      <div id="replyBox"></div>
+    </section>
+
+    <!-- ODPORÚČANIA -->
+    <section id="insights" class="view" hidden>
+      <div class="card">
+        <h2>Odporúčania pre TOMIKON</h2>
+        <p class="muted">Všeobecné odporúčania pre firmu. Personalizované odporúčania z reálnych štatistík pridáme v ďalšom kroku.</p>
+        <ul id="recoList" class="list"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="instagram-ai.js"></script>
+</body>
+</html>

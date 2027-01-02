@@ -45,28 +45,11 @@ if (loginForm) {
 }
 
 
-const {
-    data: sessionData
-} =
-    await supabaseClient.auth.getSession();
-
-
-const user =
-    sessionData.session?.user;
-
-
-if (!user || user.id !== ADMIN_USER_ID) {
-
+if (!(await verifyAdmin())) {
     await supabaseClient.auth.signOut();
-
-    error.textContent =
-        "❌ Tento účet nemá oprávnenie na administráciu.";
-
+    error.textContent = "❌ Tento účet nemá oprávnenie na administráciu.";
     return;
-
 }
-
-
 showAdmin();
 
     });
@@ -78,52 +61,26 @@ showAdmin();
 // KONTROLA ADMINA
 // =========================
 
-const ADMIN_USER_ID =
-    "149cd8c4-276b-4dfb-84af-e5fe15f0a8a9";
-
+async function verifyAdmin() {
+    const { data, error } = await supabaseClient.auth.getUser();
+    if (error || !data?.user) return false;
+    const { data: isAdmin, error: roleError } = await supabaseClient.rpc("is_admin");
+    return !roleError && isAdmin === true;
+}
 
 async function checkUser() {
-
-    const { data, error } =
-        await supabaseClient.auth.getSession();
-
-
+    const { data, error } = await supabaseClient.auth.getSession();
     if (error || !data.session) {
-
         showLogin();
-
         return;
-
     }
-
-
-    const user =
-        data.session.user;
-
-
-    if (user.id !== ADMIN_USER_ID) {
-
-        await supabaseClient.auth.signOut();
-
+    if (!(await verifyAdmin())) {
         showLogin();
-
-        const errorElement =
-            document.getElementById("error");
-
-        if (errorElement) {
-
-            errorElement.textContent =
-                "❌ Nemáš oprávnenie na vstup do administrácie.";
-
-        }
-
+        const errorElement = document.getElementById("error");
+        if (errorElement) errorElement.textContent = "❌ Nemáš oprávnenie na vstup do administrácie.";
         return;
-
     }
-
-
     showAdmin();
-
 }
 
 
