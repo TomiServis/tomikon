@@ -64,15 +64,20 @@
     const { data } = await db.auth.getSession();
     const token = data && data.session ? data.session.access_token : null;
     if (!token) throw new Error("Nie ste prihlásený.");
-    const res = await fetch(FN_BASE + route, {
-      method: opts.method || "GET",
-      headers: {
-        "Authorization": "Bearer " + token,
-        "apikey": SUPABASE_KEY,
-        "Content-Type": "application/json",
-      },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(FN_BASE + route, {
+        method: opts.method || "GET",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+    } catch (_e) {
+      throw new Error("Backend Instagram AI nie je dostupný (sieť/CORS). Skontrolujte nasadenie Edge Function ig-admin a povolený pôvod https://tomistore.sk.");
+    }
     let payload = {};
     try { payload = await res.json(); } catch (_e) { /* prázdna odpoveď */ }
     if (res.status === 401) { if (!EMBED) await db.auth.signOut(); showLogin("Relácia vypršala, prihláste sa znova."); }
@@ -102,8 +107,12 @@
 
   async function showApp() {
     let who;
-    try { who = await api("/whoami"); }
-    catch (_e) { who = { admin: false }; }
+    try {
+      who = await api("/whoami");
+    } catch (e) {
+      showLogin("Nepodarilo sa overiť prístup: " + e.message);
+      return;
+    }
     if (!who.admin) {
       // Vo vloženom režime NEodhlasujeme: session je zdieľaná s rodičovskou administráciou.
       if (!EMBED) await db.auth.signOut();
