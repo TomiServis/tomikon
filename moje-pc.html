@@ -469,7 +469,7 @@ main#app>.panel{margin:0;scroll-margin-top:65px}
 (()=> {
 const URL="https://sjhlzllylobreeehziae.supabase.co";
 const KEY="sb_publishable_3GLcmT1aTqaGija1nFtziA_iGUYqt7_";
-const ADMIN="149cd8c4-276b-4dfb-84af-e5fe15f0a8a9";
+
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
 let user=null,pcs=[],expenses=[],photos=[],activeFilter="all";
 const signedPhotoCache=new Map();
@@ -498,8 +498,9 @@ function serviceDetails(p){const raw=String(p.description||""),prefix="[[TOMIKON
 function encodeServiceDetails(customer,contact,note){return "[[TOMIKON:CUSTOMER:"+JSON.stringify({customer:String(customer||"").trim(),contact:String(contact||"").trim()})+"]]"+(String(note||"").trim()?"\n"+String(note||"").trim():"")}
 function showLogin(s=""){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");if(s)message("loginMsg",s)}
 function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden")}
-async function authCheck(){const {data,error}=await db.auth.getSession();if(error||!data.session){showLogin();return}user=data.session.user;if(user.id!==ADMIN){await db.auth.signOut();showLogin("Tento účet nemá oprávnenie.");return}showApp();await load()}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginMsg","Prihlasujem...","");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginMsg","Prihlásenie zlyhalo. Skontroluj e-mail a heslo.");return}user=data.user;if(!user||user.id!==ADMIN){await db.auth.signOut();showLogin("Tento účet nemá oprávnenie.");return}showApp();await load()});
+async function verifyAdmin(){const {data,error}=await db.auth.auth.getUser();if(error||!data?.user)return false;const {data:isAdmin,error:roleError}=await db.rpc("is_admin");return !roleError&&isAdmin===true}
+async function authCheck(){const {data,error}=await db.auth.getSession();if(error||!data.session){showLogin();return}const ok=await verifyAdmin();if(!ok){showLogin("Účet nemá administrátorské oprávnenie.");return}user=data.session.user;showApp();await load()}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginMsg","Prihlasujem...","");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("loginMsg","Prihlásenie zlyhalo. Skontroluj e-mail a heslo.");return}const {data}=await db.auth.getSession();if(!data.session||!(await verifyAdmin())){await db.auth.signOut();showLogin("Tento účet nemá administrátorské oprávnenie.");return}user=data.session.user;showApp();await load()});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();user=null;showLogin("Odhlásenie prebehlo.","success")});
 async function load(){ $("list").innerHTML='<div class="empty">Načítavam...</div>';const [p,e,f]=await Promise.all([db.from("pc_inventory").select("*").order("created_at",{ascending:false}),db.from("pc_expenses").select("*").order("created_at",{ascending:false}),db.from("pc_photos").select("*").order("created_at",{ascending:false})]);const err=p.error||e.error||f.error;if(err){$("list").innerHTML='<div class="empty">Chyba pri načítaní: '+esc(err.message)+'</div>';return}pcs=p.data||[];expenses=e.data||[];photos=f.data||[];await render();renderBusiness();renderCalendar();renderMoneyFlow();await openPcFromQr()}
 function costs(p){return Number(p.purchase_price||0)+expenses.filter(x=>x.pc_id===p.id).reduce((s,x)=>s+Number(x.amount||0),0)}
