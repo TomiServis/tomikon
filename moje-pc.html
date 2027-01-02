@@ -632,7 +632,7 @@ function renderCurrentPeriod(){
  const cur=sumFor(current),prev=sumFor(previous);
  const currentPc=current.filter(isComputer),currentServices=current.filter(isService),currentParts=current.filter(isPart);
  const pcMonth=sumFor(currentPc),serviceMonth=sumFor(currentServices),partMonth=sumFor(currentParts);
- const stock=pcs.filter(p=>p.status!=="sold");
+ const stock=pcs.filter(p=>isComputer(p)&&p.status!=="sold");
  const stockCost=stock.reduce((sum,p)=>sum+costs(p),0);
  const monthName=now.toLocaleDateString("sk-SK",{month:"long",year:"numeric"});
  $("currentPeriodTitle").textContent=monthName.charAt(0).toLocaleUpperCase("sk-SK")+monthName.slice(1);
