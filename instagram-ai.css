@@ -1,0 +1,131 @@
+/* Instagram AI – administrácia. Responzívne: mobil (1 stĺpec, bočné menu) a počítač (bočné menu vľavo). */
+:root {
+  --bg: #f4f6fa; --card: #fff; --ink: #1b2430; --muted: #6b7785; --line: #e3e8ef;
+  --brand: #2563eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --side: #0f172a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+
+.app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+
+/* Bočné menu */
+.side { background: var(--side); color: #e2e8f0; padding: 20px 14px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; }
+.brand { font-weight: 800; font-size: 18px; letter-spacing: .5px; }
+.acc { color: #94a3b8; font-size: 13px; margin-top: -10px; }
+.side nav { display: flex; flex-direction: column; gap: 4px; }
+button.nav { text-align: left; background: none; border: 0; color: #cbd5e1; padding: 11px 12px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer; min-height: 44px; }
+button.nav:hover { background: #1e293b; }
+button.nav.active { background: var(--brand); color: #fff; }
+.side-foot { margin-top: auto; font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 10px; }
+.pub-off b { color: #fca5a5; }
+
+/* Hlavný obsah */
+.main { padding: 20px 26px; min-width: 0; }
+header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+.menu-btn { display: none; font-size: 22px; background: #fff; border: 1px solid #cfd8e3; border-radius: 8px; width: 44px; height: 44px; cursor: pointer; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.err { color: var(--bad); }
+.list { margin: 0; padding-left: 20px; } .list li { margin: 8px 0; }
+
+.banner { border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.banner.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.banner.warn { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+.toast { position: fixed; right: 16px; bottom: 16px; max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.15); z-index: 50; }
+.toast.ok { background: #14532d; color: #fff; }
+.toast.err { background: #7f1d1d; color: #fff; }
+
+/* Tlačidlá a formuláre */
+.btn { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #cfd8e3; background: #fff; cursor: pointer; min-height: 44px; color: var(--ink); }
+.btn.small { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn.bad { color: var(--bad); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+input, select { font: inherit; padding: 10px 12px; border: 1px solid #cfd8e3; border-radius: 8px; background: #fff; min-height: 44px; width: 100%; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.stack { display: flex; flex-direction: column; gap: 12px; max-width: 380px; }
+.grid-form { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: end; margin-bottom: 10px; }
+.grid-form .wide { grid-column: span 1; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.login-card { max-width: 460px; margin: 30px auto; }
+
+/* Dlaždice */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi .v { font-size: 26px; font-weight: 750; } .kpi .l { color: var(--muted); font-size: 13px; }
+
+/* Galéria */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.draft { display: flex; flex-direction: column; gap: 10px; }
+.draft .row { margin-top: auto; }
+.text { white-space: pre-wrap; font-size: 14px; max-height: 240px; overflow: auto; word-break: break-word; }
+.tags { font-size: 13px; color: var(--brand); word-break: break-word; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.b-PENDING { background: #e0e7ff; color: #3730a3; }
+.b-APPROVED { background: #dcfce7; color: #14532d; }
+.b-REJECTED { background: #fee2e2; color: #7f1d1d; }
+.flag { border-left: 4px solid var(--warn); background: #fffbeb; }
+
+/* Kalendár */
+.cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.day { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; font-size: 13px; word-break: break-word; }
+.day .d { font-weight: 700; margin-bottom: 4px; } .day .t { color: var(--brand); font-weight: 600; }
+
+/* Mobil */
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; height: auto; transform: translateX(-100%); transition: transform .2s; z-index: 40; }
+  .side.open { transform: translateX(0); }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .main { padding: 14px; }
+  .grid-form { grid-template-columns: 1fr; }
+  h1 { font-size: 19px; }
+}
+
+/* Vložený režim (?embed=1) v administrácii moje-pc.html: bočný panel sa zmení na pás záložiek. */
+.embed { background: transparent; }
+html:has(> body.embed) { background: transparent; color-scheme: dark; }
+.embed .app { grid-template-columns: 1fr; min-height: 0; }
+.embed .side, .embed .side nav {
+  position: static !important; transform: none !important; height: auto !important; width: 100% !important;
+}
+.embed .side {
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px;
+  border-radius: 14px; margin-bottom: 14px; background: #091523; border: 1px solid #263b52;
+}
+.embed .side nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+.embed .side button.nav { color: #cbd5e1; background: #0f1d2e; border: 1px solid #263b52; min-height: 38px; padding: 8px 12px; font-size: 14px; width: auto; }
+.embed .side button.nav.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.embed .brand, .embed .acc, .embed .side-foot, .embed .menu-btn, .embed header.top { display: none !important; }
+.embed .main { padding: 0; }
+.embed .card { background: #0d1b2b; border-color: #263b52; color: #e2e8f0; }
+.embed .muted { color: #94a3b8; }
+.embed h1, .embed h2 { color: #f1f5f9; }
+.embed input, .embed select { background: #0a1626; color: #e2e8f0; border-color: #334a66; }
+.embed .btn { background: #0f1d2e; color: #e2e8f0; border-color: #334a66; }
+.embed .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.embed .btn.ok { background: #15803d; border-color: #15803d; color: #fff; }
+.embed .btn.bad { color: #fca5a5; }
+.embed .draft, .embed .day { background: #0d1b2b; border-color: #263b52; color: #e2e8f0; }
+.embed .flag { background: #2a2110; }
+.embed .b-PENDING { background: #1e2a4a; color: #c7d2fe; }
+.embed .b-APPROVED { background: #123221; color: #bbf7d0; }
+.embed .b-REJECTED { background: #3a1616; color: #fecaca; }
+.embed .tags { color: #7dd3fc; }
+.embed .kpi .v { color: #f1f5f9; }
+.embed .bars .track { background: #17283d; }
+.embed .toast { position: fixed; }
+.embed .banner.warn { background: #3b2a0a; color: #fde68a; border-color: #854d0e; }
+.embed .banner.ok { background: #0f2e1d; color: #bbf7d0; border-color: #166534; }
+@media (max-width: 760px) {
+  .embed .app { grid-template-columns: minmax(0, 1fr); }
+  .embed .side { position: static !important; transform: none !important; min-width: 0; max-width: 100%; }
+  .embed .side nav { overflow-x: auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; }
+  .embed .side button.nav { flex: 0 0 auto; }
+  .embed .main { min-width: 0; }
+}
