@@ -75,7 +75,7 @@
     });
     let payload = {};
     try { payload = await res.json(); } catch (_e) { /* prázdna odpoveď */ }
-    if (res.status === 401) { await db.auth.signOut(); showLogin("Relácia vypršala, prihláste sa znova."); }
+    if (res.status === 401) { if (!EMBED) await db.auth.signOut(); showLogin("Relácia vypršala, prihláste sa znova."); }
     if (!res.ok) throw new Error(payload.chyba || ("Chyba servera (" + res.status + ")"));
     return payload;
   }
