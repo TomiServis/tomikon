@@ -344,7 +344,7 @@ main#app>.panel{margin:0;scroll-margin-top:65px}
     <span id="periodMargin" class="period-margin">Marža: —</span>
   </div>
 </section>
-<section class="panel yearly-overview-panel"><div class="yearly-overview-head"><div><div class="period-eyebrow"><span class="live-dot"></span> ROČNÉ VÝSLEDKY</div><h2>Prehľad podľa rokov</h2><p class="muted">Samostatné tržby, náklady a zisk za každý kalendárny rok.</p></div><span class="yearly-note">2026 · 2027</span></div><div class="yearly-cards"><article class="yearly-card"><div class="yearly-card-head"><h3>Rok 2026</h3><span id="year2026Status">Ročný súhrn</span></div><div class="yearly-metrics"><div><span>Tržby</span><strong id="year2026Revenue">0,00 €</strong></div><div><span>Náklady</span><strong id="year2026Cost">0,00 €</strong></div><div><span>Čistý zisk</span><strong id="year2026Profit">0,00 €</strong></div><div><span>Počet predajov</span><strong id="year2026Count">0</strong></div><div><span>Nákupy PC v roku</span><strong id="year2026Purchases">0,00 €</strong><small id="year2026PurchaseCount">0 PC</small></div></div><div class="yearly-breakdown"><span>🖥️ PC <b id="year2026Pc">0,00 €</b></span><span>🛠️ Servis <b id="year2026Service">0,00 €</b></span><span>🧩 Komponenty <b id="year2026Parts">0,00 €</b></span></div></article><article class="yearly-card current-year"><div class="yearly-card-head"><h3>Rok 2027</h3><span id="year2027Status">Aktuálny rok</span></div><div class="yearly-metrics"><div><span>Tržby</span><strong id="year2027Revenue">0,00 €</strong></div><div><span>Náklady</span><strong id="year2027Cost">0,00 €</strong></div><div><span>Čistý zisk</span><strong id="year2027Profit">0,00 €</strong></div><div><span>Počet predajov</span><strong id="year2027Count">0</strong></div><div><span>Nákupy PC v roku</span><strong id="year2027Purchases">0,00 €</strong><small id="year2027PurchaseCount">0 PC</small></div></div><div class="yearly-breakdown"><span>🖥️ PC <b id="year2027Pc">0,00 €</b></span><span>🛠️ Servis <b id="year2027Service">0,00 €</b></span><span>🧩 Komponenty <b id="year2027Parts">0,00 €</b></span></div></article></div><p class="yearly-footnote">Ročné výsledky sa počítajú podľa dátumu predaja alebo dokončenia zákazky. Náklady zahŕňajú nákupnú cenu a evidované výdavky priradené k záznamu.</p></section>
+<section class="panel yearly-overview-panel"><div class="yearly-overview-head"><div><div class="period-eyebrow"><span class="live-dot"></span> ROČNÉ VÝSLEDKY</div><h2>Prehľad podľa rokov</h2><p class="muted">Samostatné tržby, náklady a zisk za každý kalendárny rok.</p></div><span class="yearly-note">2026 · 2027</span></div><div class="yearly-cards"><article class="yearly-card"><div class="yearly-card-head"><h3>Rok 2026</h3><span id="year2026Status">Ročný súhrn</span></div><div class="yearly-metrics"><div><span>Tržby</span><strong id="year2026Revenue">0,00 €</strong></div><div><span>Náklady</span><strong id="year2026Cost">0,00 €</strong></div><div><span>Čistý zisk</span><strong id="year2026Profit">0,00 €</strong></div><div><span>Počet predajov</span><strong id="year2026Count">0</strong></div></div><div class="yearly-breakdown"><span>🖥️ PC <b id="year2026Pc">0,00 €</b></span><span>🛠️ Servis <b id="year2026Service">0,00 €</b></span><span>🧩 Komponenty <b id="year2026Parts">0,00 €</b></span></div></article><article class="yearly-card current-year"><div class="yearly-card-head"><h3>Rok 2027</h3><span id="year2027Status">Aktuálny rok</span></div><div class="yearly-metrics"><div><span>Tržby</span><strong id="year2027Revenue">0,00 €</strong></div><div><span>Náklady</span><strong id="year2027Cost">0,00 €</strong></div><div><span>Čistý zisk</span><strong id="year2027Profit">0,00 €</strong></div><div><span>Počet predajov</span><strong id="year2027Count">0</strong></div></div><div class="yearly-breakdown"><span>🖥️ PC <b id="year2027Pc">0,00 €</b></span><span>🛠️ Servis <b id="year2027Service">0,00 €</b></span><span>🧩 Komponenty <b id="year2027Parts">0,00 €</b></span></div></article></div><p class="yearly-footnote">Ročné výsledky sa počítajú podľa dátumu predaja alebo dokončenia zákazky. Náklady zahŕňajú náklady predaných položiek a nákupnú cenu PC, ktoré zostali v sklade na konci roka.</p></section>
 </div>
 
 <div class="app-page" data-page-content="stock">
@@ -667,16 +667,17 @@ function renderYearlyOverview(){
   const list=sold.filter(p=>String(p.sale_date).slice(0,4)===String(year));
   const sum=list.reduce((a,p)=>{const rev=Number(p.sale_price||0),cost=costs(p);a.revenue+=rev;a.cost+=cost;a.profit+=rev-cost;return a},{revenue:0,cost:0,profit:0});
   const byType=type=>list.filter(type).reduce((n,p)=>n+Number(p.sale_price||0)-costs(p),0);
-  const purchases=pcs.filter(p=>isComputer(p)&&p.purchase_date&&String(p.purchase_date).slice(0,4)===String(year));
-  const purchaseTotal=purchases.reduce((n,p)=>n+costs(p),0);
+  const unsoldPurchases=pcs.filter(p=>isComputer(p)&&p.status!=="sold"&&p.purchase_date&&String(p.purchase_date).slice(0,4)===String(year));
+  const stockCost=unsoldPurchases.reduce((n,p)=>n+costs(p),0);
+  sum.cost+=stockCost;
+  sum.profit=sum.revenue-sum.cost;
   const prefix="year"+year;
   $(prefix+"Revenue").textContent=euro(sum.revenue);
   $(prefix+"Cost").textContent=euro(sum.cost);
   $(prefix+"Profit").textContent=euro(sum.profit);
   $(prefix+"Profit").style.color=sum.profit<0?"var(--red)":"var(--green)";
   $(prefix+"Count").textContent=String(list.length);
-  $(prefix+"Purchases").textContent=euro(purchaseTotal);
-  $(prefix+"PurchaseCount").textContent=String(purchases.length)+" PC";
+
   $(prefix+"Pc").textContent=euro(byType(isComputer));
   $(prefix+"Service").textContent=euro(byType(isService));
   $(prefix+"Parts").textContent=euro(byType(isPart));
